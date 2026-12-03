@@ -159,7 +159,7 @@
     <button type="button" class="tile dj-entry" data-go="comp"><span class="em" aria-hidden="true">🎚️</span><span><span class="t">שיר אחד מכמה גרסאות</span><span class="s">בוחרים מכל גרסה את הקטע שיצא הכי טוב — והאפליקציה מחברת חלק</span></span><span aria-hidden="true">↗</span></button>
     <div class="tiles">
       <div class="tile" data-go="record"><span class="em">🔴</span><span class="t" data-i="tRecord">הקלטה</span><span class="s" data-i="tRecordS">מסך · קול · שניהם</span></div>
-      <div class="tile" data-go="editor"><span class="em">✂️</span><span class="t" data-i="tEdit">עריכה מדויקת</span><span class="s" data-i="tEditS">גזירה · תיקון מילים · קטעים</span></div>
+      <div class="tile" data-go="simple"><span class="em">✂️</span><span class="t" data-i="tEdit">עריכת אודיו</span><span class="s" data-i="tEditS">גזירה · מחיקה · חיבור קטעים</span></div>
       <div class="tile" data-go="convert"><span class="em">🔄</span><span class="t" data-i="tConvert">המרת קבצים</span><span class="s" data-i="tConvertS">כל פורמט</span></div>
       <div class="tile" data-go="library"><span class="em">📚</span><span class="t" data-i="tLib">הספרייה שלי</span><span class="s" data-i="tLibS">הקלטות שמורות</span></div>
     </div>
@@ -258,12 +258,94 @@
       <aside class="studio-side">
         <div class="card"><h3 data-sp="clips">קטעים וחיבורים</h3><p class="hint" data-sp="clipsHelp">לחץ על קטע כדי לערוך אותו. חפיפה נמדדת בין הקטע הנבחר לקודם.</p><div id="clipList"></div><button class="btn ghost sm" id="edAddClip" data-sp="add">הוסף קטע</button><div class="studio-fields"><label><span data-sp="overlap">חפיפה עם הקודם · שניות</span><input id="spOverlap" type="number" min="0" step="0.001"></label><label><span data-sp="curve">עקומת החיבור</span><select id="spCurve"><option value="linear" data-sp="linear">לינארית — חומר דומה</option><option value="equalPower" data-sp="equalPower">עוצמה שווה — קטעים שונים</option></select></label></div><button class="btn ghost sm" id="spAudition" data-sp="audition">האזן סביב החיבור</button><p id="spJoinInfo" class="hint"></p></div>
         <div class="card"><h3 data-sp="backing">ליווי נפרד / ערוץ מסונו</h3><p class="hint" data-sp="backingHelp">טען כאן ליווי ללא שירה, ובציר הזמן ערוך את ערוץ השירה. טעינת שיר מלא אינה מסירה ממנו את הזמר.</p><button class="btn ghost sm" id="spBackingLoad" data-sp="loadBacking">טען ליווי</button><p id="spBackingInfo"></p><div class="studio-fields"><label><span data-sp="backingGain">עוצמת ליווי · dB</span><input id="spBackingGain" type="number" min="-60" max="18" step="0.5" value="0"></label><label><span data-sp="backingOffset">תחילת הליווי · שניות</span><input id="spBackingOffset" type="number" min="0" step="0.001" value="0"></label></div><button class="btn ghost sm" id="spBackingRemove" data-sp="removeBacking">הסר ליווי מהפרויקט</button></div>
-        <div class="card"><h3 data-sp="export">האזנה וייצוא</h3><label class="switch"><input id="spProtect" type="checkbox" checked><span data-sp="protect">הפחת עוצמה אם השיא עובר ‎−1 dBFS</span></label><p class="hint" data-sp="protectHelp">הגנה על שיאי הדגימות באמצעות הנמכה אחידה. אינה מדידת true-peak או מאסטרינג אוטומטי.</p><div id="spMeter" class="studio-meter"><span></span></div><p id="spOutputInfo" class="hint" role="status"></p><label class="field" for="spExportFormat" data-sp="format">פורמט</label><select id="spExportFormat"><option value="wav24">WAV 24-bit</option><option value="wav16">WAV 16-bit</option><option value="wav32">WAV 32-bit float</option><option value="mp3">MP3</option></select><label class="field" for="spBitrate" data-sp="bitrate">איכות MP3</label><select id="spBitrate"><option>128</option><option>192</option><option selected>320</option></select><button class="btn" id="edExport" data-sp="exportButton">ייצא ושמור בספרייה</button><div class="prog hide" id="edProg"><div></div></div><button class="btn ghost sm hide" id="spCancel" data-sp="cancel">בטל עיבוד</button><p id="spStatus" role="status" aria-live="polite"></p></div>
+        <div class="card"><h3 data-sp="export">האזנה וייצוא</h3><label class="switch"><input id="spProtect" type="checkbox" checked><span data-sp="protect">הפחת עוצמה אם השיא עובר ‎−1 dBFS</span></label><p class="hint" data-sp="protectHelp">הגנה על שיאי הדגימות באמצעות הנמכה אחידה. אינה מדידת true-peak או מאסטרינג אוטומטי.</p><div id="spMeter" class="studio-meter"><span></span></div><p id="spOutputInfo" class="hint" role="status"></p><label class="field" for="spExportFormat" data-sp="format">פורמט</label><select id="spExportFormat"><option value="mp3" selected>MP3 (מומלץ · קובץ קטן)</option><option value="wav16">WAV 16-bit</option><option value="wav24">WAV 24-bit (קובץ גדול מאוד)</option><option value="wav32">WAV 32-bit float (קובץ ענק)</option></select><label class="field" for="spBitrate" data-sp="bitrate">איכות MP3</label><select id="spBitrate"><option>128</option><option>192</option><option selected>320</option></select><button class="btn" id="edExport" data-sp="exportButton">ייצא ושמור בספרייה</button><div class="prog hide" id="edProg"><div></div></div><button class="btn ghost sm hide" id="spCancel" data-sp="cancel">בטל עיבוד</button><p id="spStatus" role="status" aria-live="polite"></p></div>
         <details class="card"><summary data-sp="sunoTitle">הקול והשיר בסונו</summary><p data-sp="sunoHelp">כדי לחבר ביצועים קיימים, הורד ערוץ שירה וליווי נפרדים מסונו. כדי לשנות רק את זהות הקול של ביצוע, דרוש מנוע המרת קול ייעודי. העורך הזה אינו משכפל קול.</p><a class="link" href="https://help.suno.com/en/articles/11362433" target="_blank" rel="noopener" data-sp="personasLink">Personas ו־Voices בסונו</a><br><a class="link" href="https://help.suno.com/en/articles/13925185" target="_blank" rel="noopener" data-sp="stemsLink">הורדת ערוצים נפרדים מסונו</a></details>
       </aside>
     </div>
   </div>
 </section>
+
+  <!-- SIMPLE EDITOR (restored easy editor) -->
+  <section id="screen-simple" class="screen hide">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <h2 class="section" style="margin:0">✂️ עריכה פשוטה</h2>
+      <button class="btn ghost sm" id="seToStudio" style="width:auto">🎛️ לעורך המתקדם (Studio 2)</button>
+    </div>
+    <div class="card" id="seEmpty" style="margin-top:10px">
+      <div class="empty"><span class="em">✂️</span><span>בחר שיר לעריכה — מהספרייה (כפתור ✂️ ליד השיר), או טען קובץ מהמחשב.</span></div>
+      <div class="row tight"><button class="btn" id="seLoad" style="flex:1">📂 טען קובץ אודיו</button><button class="btn ghost" id="seLoadLib" style="flex:1">📚 לספרייה</button></div>
+    </div>
+    <div id="seMain" class="hide">
+      <div class="card" style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px">
+          <b id="seName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</b>
+          <button class="mini" id="seClose" title="סגור">✕</button>
+        </div>
+        <canvas class="wave" id="seWave" style="height:130px;direction:ltr"></canvas>
+        <div class="hint">גרור על הגל כדי לבחור קטע, או גרור את הידיות הזהובות. הקו האדום = מיקום הנגינה. גלגלת העכבר = זום.</div>
+        <div id="seSelInfo" class="hint" style="text-align:center;font-variant-numeric:tabular-nums;margin-top:4px;font-size:14px;color:var(--txt)"></div>
+        <div class="row tight" style="margin-top:8px">
+          <button class="btn ghost sm" id="seZoomSel" style="flex:1">🔍 זום לבחירה</button>
+          <button class="btn ghost sm" id="seZoomIn" style="flex:1">➕ הגדל</button>
+          <button class="btn ghost sm" id="seZoomOut" style="flex:1">➖ הקטן</button>
+          <button class="btn ghost sm" id="seZoomAll" style="flex:1">↔ כל השיר</button>
+        </div>
+        <div class="row tight" style="margin-top:6px;align-items:center;direction:ltr">
+          <button class="btn ghost sm" id="seLeft" style="flex:1">⏪ אחורה</button>
+          <span id="seViewInfo" class="hint" style="flex:2;text-align:center;margin:0"></span>
+          <button class="btn ghost sm" id="seRight" style="flex:1">קדימה ⏩</button>
+        </div>
+        <div class="row tight" id="seNudge" style="margin-top:8px">
+          <button class="btn ghost sm" data-edge="a" data-dir="-1" style="flex:1">התחלה −</button>
+          <button class="btn ghost sm" data-edge="a" data-dir="1" style="flex:1">התחלה +</button>
+          <button class="btn ghost sm" data-edge="b" data-dir="-1" style="flex:1">סוף −</button>
+          <button class="btn ghost sm" data-edge="b" data-dir="1" style="flex:1">סוף +</button>
+        </div>
+        <div class="row tight" style="margin-top:4px;align-items:center;justify-content:center">
+          <span class="hint" style="margin:0">צעד הזזה:</span>
+          <select id="seStep" style="width:auto"><option value="0.01">0.01 שנ׳</option><option value="0.05">0.05 שנ׳</option><option value="0.1" selected>0.1 שנ׳</option><option value="0.5">0.5 שנ׳</option><option value="1">1 שנ׳</option></select>
+          <span class="hint" style="margin:0">(בכל הזזה תשמע 2 שניות סביב הנקודה)</span>
+        </div>
+        <div class="row tight" style="margin-top:8px">
+          <button class="btn sm" id="sePlay" style="flex:1">▶︎ נגן בחירה</button>
+          <button class="btn ghost sm" id="seLoop" style="flex:1">🔁 לולאה</button>
+          <button class="btn ghost sm" id="sePlayAll" style="flex:1">⏯ נגן הכל</button>
+          <button class="btn ghost sm" id="seStop" style="flex:1">⏹ עצור</button>
+        </div>
+        <div class="row tight" style="margin-top:6px">
+          <button class="btn ghost sm" id="seTrim" style="flex:1">✂️ השאר רק את הבחירה</button>
+          <button class="btn ghost sm" id="seDel" style="flex:1">🗑 מחק את הבחירה</button>
+          <button class="btn ghost sm" id="seSplit" style="flex:1">⎇ פצל בסוף הבחירה</button>
+        </div>
+        <div class="row tight" style="margin-top:6px">
+          <button class="btn ghost sm" id="seFadeIn" style="flex:1">🔉 Fade In</button>
+          <button class="btn ghost sm" id="seFadeOut" style="flex:1">🔈 Fade Out</button>
+          <button class="btn ghost sm" id="seNorm" style="flex:1">📈 נרמל עוצמה</button>
+        </div>
+        <div class="row tight" style="margin-top:6px">
+          <button class="btn ghost sm" id="seSilence" style="flex:1">🤫 גזור שקט מהקצוות</button>
+          <button class="btn ghost sm" id="seUndo" style="flex:1" disabled>↩️ בטל</button>
+        </div>
+      </div>
+      <div class="card">
+        <b>הקטעים (לפי סדר)</b>
+        <div class="hint">התוצאה = כל הקטעים מחוברים לפי הסדר. אפשר להוסיף קטע משיר אחר, לסדר מחדש ולמחוק.</div>
+        <div id="seClips" style="margin-top:10px"></div>
+        <div id="seClipHint" class="hint hide">העריכה (גזירה, מחיקה, פיצול) פועלת על הקטע הראשון ברשימה. כדי לערוך קטע אחר — הזז אותו למעלה עם ↑.</div>
+        <div class="row tight" style="margin-top:6px"><button class="btn ghost sm" id="seAddLib" style="flex:1">➕ הוסף שיר מהספרייה</button><button class="btn ghost sm" id="seAddFile" style="flex:1">➕ הוסף קובץ</button></div>
+        <div id="seLibList" class="hide" style="margin-top:8px;max-height:40vh;overflow:auto"></div>
+      </div>
+      <div class="card">
+        <b>ייצוא</b>
+        <label class="field">פורמט</label>
+        <div class="seg" id="seFmt"><button data-fmt="mp3" class="on">MP3 (מומלץ)</button><button data-fmt="wav">WAV (קובץ גדול)</button></div>
+        <div id="seBrWrap"><label class="field">איכות MP3</label><div class="seg" id="seBr"><button data-br="192">192</button><button data-br="320" class="on">320 (הכי טוב)</button></div></div>
+        <div id="seSize" class="hint" style="text-align:center"></div>
+        <button class="btn" id="seExport" style="margin-top:8px">⬇️ ייצא ושמור בספרייה</button>
+        <div class="prog hide" id="seProg"><div></div></div>
+      </div>
+    </div>
+  </section>
 
   <!-- CONVERT -->
   <section id="screen-convert" class="screen hide">
@@ -441,7 +523,7 @@
     <div class="card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
         <span class="logo" style="width:40px;height:40px;font-size:22px;background:radial-gradient(circle at 30% 30%,var(--gold),var(--gold2));border-radius:12px;display:grid;place-items:center;color:#111">🎬</span>
-        <b>אולפן AppNest <span class="badge">v3.3.0 · DJ</span></b>
+        <b>אולפן AppNest <span class="badge">v3.3.1 · DJ</span></b>
       </div>
       <div class="hint" data-i="aboutTxt">כלי הקלטה ועריכה מקומי — הקלטת מסך/קול, גזירה, חיבור, נרמול, שיר→וידאו והמרת פורמטים. חלק ממשפחת AppNest. העריכה והייצוא מתבצעים בדפדפן. שימוש בסנכרון בינה שולח את קובץ השמע לספק שבחרת; העוזר שולח אליו את השיחה והקשר האפליקציה.</div>
       <div class="hint" style="margin-top:6px">פותח: Barak Aflalo · PWA · HTML5 · אחסון על המכשיר בלבד · © AppNest 2026</div>
@@ -462,7 +544,7 @@
   <button data-go="home" class="on"><span class="ic">🏠</span><span data-i="navHome">בית</span></button>
   <button data-go="record"><span class="ic">🔴</span><span data-i="navRec">הקלטה</span></button>
   <button data-go="dj"><span class="ic">🎛️</span><span data-i="navDJ">מיקס DJ</span></button>
-  <button data-go="editor"><span class="ic">✂️</span><span data-i="navEdit">עריכה</span></button>
+  <button data-go="simple"><span class="ic">✂️</span><span data-i="navEdit">עריכה</span></button>
   <button data-go="library"><span class="ic">📚</span><span data-i="navLib">ספרייה</span></button>
   <button data-go="settings"><span class="ic">⚙️</span><span data-i="navSet">הגדרות</span></button>
 </nav>
@@ -483,7 +565,7 @@ const I18N={
   en:{
     whatToday:"What are we doing today?",
     tRecord:"Record", tRecordS:"Screen · Audio · Both",
-    tEdit:"Precision editing", tEditS:"Trim · Words · Clips",
+    tEdit:"Audio editor", tEditS:"Trim · Delete · Join clips",
     tDJ:"DJ workspace · Join songs on the beat", tDJS:"Two decks, waveforms, tempo matching and transition audition before export", navDJ:"DJ mix",
     djLoading:"DJ workspace", djLoadingHint:"Loading the mixer. If this screen remains, reload the site and check that every package file was uploaded.",
     tConvert:"Convert files", tConvertS:"Any format",
@@ -606,6 +688,7 @@ function go(name){
   if(name!=="dj")window.studioDJ?.stop();
   else requestAnimationFrame(()=>window.studioDJ?.draw());
   if(name==="comp")window.studioComp?.show();else window.studioComp?.stop();
+  if(name!=="simple")window.simpleEditor?.stop();else requestAnimationFrame(()=>window.simpleEditor?.draw());
   if(name!=="editor")window.studioEditor?.stop();
   else requestAnimationFrame(()=>window.studioEditor?.draw());
   $$('.screen').forEach(s=>s.classList.add('hide'));
@@ -812,8 +895,11 @@ async function finalizeRecording(){
   clearInterval(recTimerInt); recTimerInt=null;
   const kind=recKind;
   const type=(recChunks[0]&&recChunks[0].type)||(kind==='audio'?'audio/webm':'video/webm');
-  const blob=new Blob(recChunks,{type});
+  let blob=new Blob(recChunks,{type});
+  const recMs=Date.now()-recStart-recPausedTotal;
   cleanupStream(); mediaRecorder=null;
+  // write the song length into the file so the player can seek right away
+  try{ if(blob.size&&window.StudioWebmFix){ const r=await StudioWebmFix.ensureSeekable(blob,kind); if(r.changed) blob=r.blob; else if(await StudioWebmFix.needsFix(blob)) blob=await StudioWebmFix.fixWebmDuration(blob,recMs); } }catch(e){ console.warn('webm fix',e); }
   recSetUI('idle'); $('#recTimer').textContent='00:00'; $('#pauseBtn').innerHTML=t('pause');
   if(!blob.size){ toast(state.lang==='he'?'לא הוקלט כלום':'Nothing recorded'); return; }
   const now=new Date();
@@ -935,19 +1021,38 @@ async function renderLibrary(){
     el.querySelector('[data-act=lyrics]').addEventListener('click',()=>openLyricsNote(it));
     el.querySelector('[data-act=share]').addEventListener('click',()=>shareItem(it));
     el.querySelector('[data-act=manage]').addEventListener('click',()=>openManage(it));
-    const eb=el.querySelector('[data-act=edit]'); if(eb) eb.addEventListener('click',()=>loadIntoEditor(it));
+    const eb=el.querySelector('[data-act=edit]'); if(eb) eb.addEventListener('click',()=>window.simpleEditor.loadItem(it));
     list.appendChild(el);
   });
 }
-function previewItem(it,el){
+async function previewItem(it,el){
   const sib=el.nextElementSibling;
-  if(sib&&sib.classList.contains('prev-wrap')){ sib.remove(); return; } // toggle off
+  if(sib&&sib.classList.contains('prev-wrap')){ sib.querySelectorAll('audio,video').forEach(m=>m.pause()); sib.remove(); return; } // toggle off
   const wrap=document.createElement('div'); wrap.className='prev-wrap'; wrap.style.marginBottom='8px';
-  const url=URL.createObjectURL(it.blob);
-  if(it.kind==='image'){ wrap.innerHTML=`<img src="${url}" style="width:100%;border-radius:12px">`; }
-  else if(it.kind==='audio'){ wrap.innerHTML=`<audio class="prev" controls autoplay src="${url}"></audio>`; }
-  else { wrap.innerHTML=`<video class="prev" controls autoplay src="${url}"></video>`; }
   el.after(wrap);
+  if(it.kind!=='image'&&window.StudioWebmFix){
+    // old browser recordings have no length in the file → the player can't seek. Fix once and save.
+    try{
+      if(await StudioWebmFix.needsFix(it.blob)){
+        wrap.innerHTML='<div class="hint" style="text-align:center">מכין את הנגן לדפדוף…</div>';
+        const r=await StudioWebmFix.ensureSeekable(it.blob,it.kind);
+        if(r.changed){ it.blob=r.blob; it.size=r.blob.size; try{ await dbPut(it); }catch(e){} }
+      }
+    }catch(e){ console.warn('webm fix',e); }
+  }
+  const url=URL.createObjectURL(it.blob);
+  if(it.kind==='image'){ wrap.innerHTML=`<img src="${url}" style="width:100%;border-radius:12px">`; return; }
+  wrap.innerHTML=(it.kind==='audio'?`<audio class="prev" controls autoplay src="${url}"></audio>`:`<video class="prev" controls autoplay src="${url}"></video>`)+
+    `<div class="row tight" style="margin-top:6px;align-items:center;direction:ltr">
+      <button class="mini" data-j="-10" style="width:auto;padding:0 8px">−10</button><button class="mini" data-j="-5" style="width:auto;padding:0 8px">−5</button>
+      <span class="pv-time" style="flex:1;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;direction:ltr">0:00.0</span>
+      <button class="mini" data-j="5" style="width:auto;padding:0 8px">+5</button><button class="mini" data-j="10" style="width:auto;padding:0 8px">+10</button>
+    </div>`;
+  const m=wrap.querySelector('audio,video'), tm=wrap.querySelector('.pv-time');
+  const f=t=>{t=Math.max(0,t||0);const mm=Math.floor(t/60),ss=t%60;return mm+':'+(ss<10?'0':'')+ss.toFixed(1);};
+  const upd=()=>{ tm.textContent=f(m.currentTime)+(isFinite(m.duration)?' / '+f(m.duration):''); };
+  m.addEventListener('timeupdate',upd); m.addEventListener('loadedmetadata',upd); m.addEventListener('seeked',upd);
+  wrap.querySelectorAll('[data-j]').forEach(b=>b.addEventListener('click',()=>{ m.currentTime=Math.max(0,Math.min((isFinite(m.duration)?m.duration:1e9)-0.05,m.currentTime+(+b.dataset.j))); }));
 }
 
 /* ============ AUDIO EDITOR — Studio 2 host ============ */
@@ -2050,6 +2155,7 @@ function enableDrop(el,handler){
   el.addEventListener('drop',e=>{ e.preventDefault(); el.classList.remove('drag'); const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) handler(f); });
 }
 enableDrop($('#screen-editor'),f=>{ go('editor'); loadFileIntoEditor(f); });
+enableDrop($('#screen-simple'),f=>{ go('simple'); window.simpleEditor.loadFile(f); });
 enableDrop($('#screen-convert'),f=>{ setConvFile(f); });
 enableDrop($('#screen-vtrim'),f=>{ if(f.type.startsWith('video')) setVtFile(f); else toast(state.lang==='he'?'גרור קובץ וידאו':'Drop a video file'); });
 enableDrop($('#screen-tovideo'),f=>{
@@ -2082,7 +2188,8 @@ window.APPNEST_ASSISTANT_CONFIG = {
     {name:'הקלטה', screen:'record'},
     {name:'עמדת DJ וחיבור לפי הביט', screen:'dj'},
     {name:'שיר אחד מכמה גרסאות (בחירת הקטעים הטובים מכל גרסה וחיבור)', screen:'comp'},
-    {name:'עריכת אודיו מדויקת', screen:'editor'},
+    {name:'עריכת אודיו (עריכה פשוטה: גזירה, מחיקה, חיבור)', screen:'simple'},
+    {name:'עורך מתקדם Studio 2 (החלפת מילים, ליווי נפרד)', screen:'editor'},
     {name:'המרת קבצים', screen:'convert'},
     {name:'שיר לוידאו', screen:'tovideo'},
     {name:'חיתוך וידאו', screen:'vtrim'},
@@ -2131,7 +2238,7 @@ window.APPNEST_ASSISTANT_CONFIG = {
 <script src="studio-dj-session.js"></script>
 <script src="studio-dj.js"></script>
 <script src="studio-comp-core.js"></script>
-<script src="studio-comp.js"></script>
+<script src="studio-comp.js"></script><script src="studio-webm-fix.js"></script><script src="studio-simple-editor.js"></script>
 <script src="appnest-assistant.js"></script>
 </body>
 </html>

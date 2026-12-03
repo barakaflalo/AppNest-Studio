@@ -58,6 +58,7 @@
   }
 
   /* ---------- analysis ---------- */
+  function mono_(buf) { return mono(buf); }
   function mono(buf) {
     const n = buf.length, c = buf.numberOfChannels, out = new Float32Array(n);
     for (let ch = 0; ch < c; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < n; i++) out[i] += d[i] / c; }
@@ -171,6 +172,54 @@
     let z = 0; for (let i = from; i < to; i++) z += (O[i] - m) ** 2; const conf = z ? Math.max(0, Math.min(1, best / (z / (to - from)))) : 0;
     return { period: (bl + frac) / FPS, bpm: 60 * FPS / (bl + frac), conf };
   }
+
+  // More precise period: look for the peak near 4 and 8 beats and divide (8x finer resolution).
+  function refinePeriod(env, period) {
+    const O = env.onset, n = O.length, from = Math.min(n - 1, Math.round(n * 0.08)), to = Math.min(n, from + 150 * FPS);
+    let m = 0; for (let i = from; i < to; i++) m += O[i]; m /= Math.max(1, to - from);
+    const ac = L => { let s = 0; for (let i = from; i + L < to; i++) s += (O[i] - m) * (O[i + L] - m); return s; };
+    let p = period * FPS;
+    for (const mult of [4, 8, 16]) {
+      const c = Math.round(p * mult), w = Math.max(2, Math.round(mult * 0.6)); let best = -Infinity, bl = c;
+      for (let L = c - w; L <= c + w; L++) { const v = ac(L); if (v > best) { best = v; bl = L; } }
+      const y0 = ac(bl - 1), y1 = ac(bl), y2 = ac(bl + 1), den = y0 - 2 * y1 + y2;
+      const frac = den < 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (y0 - y2) / den)) : 0;
+      if (to - from > (bl + 1) * 3) p = (bl + frac) / mult;
+    }
+    return p / FPS;
+  }
+  // WSOLA time-stretch (keeps pitch). factor > 1 = longer/slower. Works per channel with a shared search on mono.
+  function stretch(buf, factor, onProgress) {
+    const sr = buf.sampleRate, ch = buf.numberOfChannels, inLen = buf.length;
+    if (Math.abs(factor - 1) < 1e-4) return { channels: Array.from({ length: ch }, (_, c) => buf.getChannelData(c).slice()), sampleRate: sr };
+    const N = Math.round(sr * 0.05) & ~1, Hs = N / 2, Ha = Hs / factor, tol = Math.round(sr * 0.012), D = 4;
+    const win = new Float32Array(N); for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+    const mono = mono_(buf), dm = new Float32Array(Math.ceil(inLen / D)); for (let i = 0; i < dm.length; i++) { let s = 0; for (let j = 0; j < D; j++) s += mono[i * D + j] || 0; dm[i] = s; }
+    const outLen = Math.round(inLen * factor), out = Array.from({ length: ch }, () => new Float32Array(outLen + N)), norm = new Float32Array(outLen + N);
+    const src = Array.from({ length: ch }, (_, c) => buf.getChannelData(c));
+    let prev = 0, k = 0;
+    for (let op = 0; op + N < outLen + N; op += Hs, k++) {
+      const nominal = Math.round(k * Ha); let best = nominal;
+      if (k > 0) {
+        const target = prev + Hs, L = Math.floor(N / 2 / D), td = Math.floor(target / D);
+        let bv = -Infinity, bd = 0;
+        for (let d = -Math.floor(tol / D); d <= Math.floor(tol / D); d++) {
+          const cd = Math.floor((nominal) / D) + d; if (cd < 0 || cd + L >= dm.length || td + L >= dm.length) continue;
+          let s = 0; for (let i = 0; i < L; i++) s += dm[td + i] * dm[cd + i]; if (s > bv) { bv = s; bd = d; }
+        }
+        let cand = nominal + bd * D, bv2 = -Infinity, bp = cand;
+        for (let d = -D; d <= D; d++) { const c = cand + d; if (c < 0 || c + N / 2 >= inLen || target + N / 2 >= inLen) continue; let s = 0; for (let i = 0; i < N / 2; i += 2) s += mono[target + i] * mono[c + i]; if (s > bv2) { bv2 = s; bp = c; } }
+        best = Math.max(0, bp);
+      }
+      if (best + N > inLen) break;
+      for (let c = 0; c < ch; c++) { const o = out[c], x = src[c]; for (let i = 0; i < N; i++) o[op + i] += x[best + i] * win[i]; }
+      for (let i = 0; i < N; i++) norm[op + i] += win[i];
+      prev = best;
+      if (onProgress && (k & 255) === 0) onProgress(op / outLen);
+    }
+    for (let c = 0; c < ch; c++) { const o = out[c]; for (let i = 0; i < outLen; i++) o[i] = norm[i] > 1e-3 ? o[i] / norm[i] : 0; }
+    return { channels: out.map(o => o.subarray(0, outLen)), sampleRate: sr };
+  }
   function tempoMatch(a, b) {
     if (!a || !b) return null;
     const r = Math.max(a, b) / Math.min(a, b);
@@ -247,5 +296,5 @@
     if (s == null || e == null) return null;
     return s + (e - s) * (j / Math.max(1, nLines));
   }
-  return Object.freeze({ beatPeriod, FPS, hebLabel, parseSections, envelope, activeRms, alignLag, quietOffset, chroma, compareKey, tempoMatch, plan, gainsFor, render, estimateSplit, mono });
+  return Object.freeze({ refinePeriod, stretch, beatPeriod, FPS, hebLabel, parseSections, envelope, activeRms, alignLag, quietOffset, chroma, compareKey, tempoMatch, plan, gainsFor, render, estimateSplit, mono });
 });

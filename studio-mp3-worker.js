@@ -1,6 +1,6 @@
 self.onmessage = ({data}) => {
   try {
-    importScripts('https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js');
+    if(typeof lamejs==='undefined'){ try{ importScripts('lame.min.js'); }catch(e){ importScripts('https://cdnjs.cloudflare.com/ajax/libs/lamejs/1.2.1/lame.min.js'); } }
     const {channels,sampleRate,bitrate} = data;
     const count = Math.min(2,channels.length);
     const encoder = new lamejs.Mp3Encoder(count,sampleRate,bitrate || 192);
