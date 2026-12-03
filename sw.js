@@ -22,7 +22,7 @@
 /* AppNest Studio DJ: offline application assets, scoped to this site (GitHub Pages or Cloudflare Pages).
    Imported songs, session files, external engines and API responses are never cached here. */
 'use strict';
-const VERSION = '3.2.2-release1';
+const VERSION = '3.3.0-release1';
 const SCOPE = new URL(self.registration.scope);
 const CACHE_PREFIX = 'appnest-studio-dj:' + encodeURIComponent(SCOPE.pathname) + ':';
 const CACHE_NAME = CACHE_PREFIX + VERSION;
@@ -32,7 +32,8 @@ const FILES = [
   'studio-audio.js', 'studio-projects.js', 'studio-editor.js', 'studio-editor.css',
   'studio-render-worker.js', 'studio-mp3-worker.js',
   'studio-dj.js', 'studio-dj.css', 'studio-dj-engine.js',
-  'studio-dj-analysis.js', 'studio-dj-analysis-worker.js', 'studio-dj-session.js'
+  'studio-dj-analysis.js', 'studio-dj-analysis-worker.js', 'studio-dj-session.js',
+  'studio-comp-core.js', 'studio-comp.js', 'studio-comp.css'
 ];
 const ASSET_URLS = FILES.map(file => new URL(file, SCOPE).href);
 const OWNED_ASSETS = new Set(ASSET_URLS);

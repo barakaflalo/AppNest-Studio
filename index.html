@@ -139,6 +139,7 @@
 </style>
 <link rel="stylesheet" href="studio-editor.css">
 <link rel="stylesheet" href="studio-dj.css">
+<link rel="stylesheet" href="studio-comp.css">
 </head>
 <body data-theme="night">
 <div class="wrap">
@@ -155,6 +156,7 @@
   <section id="screen-home" class="screen">
     <h2 class="section" data-i="whatToday">מה עושים היום?</h2>
     <button type="button" class="tile dj-entry" data-go="dj"><span class="em" aria-hidden="true">🎛️</span><span><span class="t" data-i="tDJ">עמדת DJ · חיבור שירים לפי הביט</span><span class="s" data-i="tDJS">שני נגנים, גלי קול, התאמת BPM והאזנה למעבר לפני הייצוא</span></span><span aria-hidden="true">↗</span></button>
+    <button type="button" class="tile dj-entry" data-go="comp"><span class="em" aria-hidden="true">🎚️</span><span><span class="t">שיר אחד מכמה גרסאות</span><span class="s">בוחרים מכל גרסה את הקטע שיצא הכי טוב — והאפליקציה מחברת חלק</span></span><span aria-hidden="true">↗</span></button>
     <div class="tiles">
       <div class="tile" data-go="record"><span class="em">🔴</span><span class="t" data-i="tRecord">הקלטה</span><span class="s" data-i="tRecordS">מסך · קול · שניהם</span></div>
       <div class="tile" data-go="editor"><span class="em">✂️</span><span class="t" data-i="tEdit">עריכה מדויקת</span><span class="s" data-i="tEditS">גזירה · תיקון מילים · קטעים</span></div>
@@ -175,6 +177,8 @@
   <section id="screen-dj" class="screen hide"><div class="card"><h1 data-i="djLoading">עמדת DJ</h1><p data-i="djLoadingHint">טוען את עמדת המיקס. אם המסך נשאר כך, רענן את האתר וודא שכל קובצי החבילה הועלו.</p></div></section>
 
   <!-- RECORD -->
+  <section id="screen-comp" class="screen hide"></section>
+
   <section id="screen-record" class="screen hide">
     <h2 class="section" data-i="recMode">מה להקליט?</h2>
     <div class="card">
@@ -437,7 +441,7 @@
     <div class="card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
         <span class="logo" style="width:40px;height:40px;font-size:22px;background:radial-gradient(circle at 30% 30%,var(--gold),var(--gold2));border-radius:12px;display:grid;place-items:center;color:#111">🎬</span>
-        <b>אולפן AppNest <span class="badge">v3.2.2 · DJ</span></b>
+        <b>אולפן AppNest <span class="badge">v3.3.0 · DJ</span></b>
       </div>
       <div class="hint" data-i="aboutTxt">כלי הקלטה ועריכה מקומי — הקלטת מסך/קול, גזירה, חיבור, נרמול, שיר→וידאו והמרת פורמטים. חלק ממשפחת AppNest. העריכה והייצוא מתבצעים בדפדפן. שימוש בסנכרון בינה שולח את קובץ השמע לספק שבחרת; העוזר שולח אליו את השיחה והקשר האפליקציה.</div>
       <div class="hint" style="margin-top:6px">פותח: Barak Aflalo · PWA · HTML5 · אחסון על המכשיר בלבד · © AppNest 2026</div>
@@ -601,6 +605,7 @@ function go(name){
   document.body.classList.toggle("dj-mode",name==="dj");
   if(name!=="dj")window.studioDJ?.stop();
   else requestAnimationFrame(()=>window.studioDJ?.draw());
+  if(name==="comp")window.studioComp?.show();else window.studioComp?.stop();
   if(name!=="editor")window.studioEditor?.stop();
   else requestAnimationFrame(()=>window.studioEditor?.draw());
   $$('.screen').forEach(s=>s.classList.add('hide'));
@@ -2076,6 +2081,7 @@ window.APPNEST_ASSISTANT_CONFIG = {
     {name:'בית', screen:'home'},
     {name:'הקלטה', screen:'record'},
     {name:'עמדת DJ וחיבור לפי הביט', screen:'dj'},
+    {name:'שיר אחד מכמה גרסאות (בחירת הקטעים הטובים מכל גרסה וחיבור)', screen:'comp'},
     {name:'עריכת אודיו מדויקת', screen:'editor'},
     {name:'המרת קבצים', screen:'convert'},
     {name:'שיר לוידאו', screen:'tovideo'},
@@ -2124,6 +2130,8 @@ window.APPNEST_ASSISTANT_CONFIG = {
 <script src="studio-dj-analysis.js"></script>
 <script src="studio-dj-session.js"></script>
 <script src="studio-dj.js"></script>
+<script src="studio-comp-core.js"></script>
+<script src="studio-comp.js"></script>
 <script src="appnest-assistant.js"></script>
 </body>
 </html>

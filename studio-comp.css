@@ -1,0 +1,51 @@
+/* AppNest Studio · "one song from several versions" (comp) */
+.cmp-steps{display:flex;gap:6px;margin:6px 0 12px;flex-wrap:wrap}
+.cmp-steps button{flex:1;min-width:120px;background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:10px 8px;font:inherit;font-weight:700;cursor:pointer}
+.cmp-steps button.on{border-color:var(--gold);color:var(--gold);background:var(--goldsoft)}
+.cmp-steps button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg2);margin-inline-end:6px;font-size:12px}
+.cmp-steps button.on .n{background:var(--gold);color:#111}
+.cmp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cmp-ver{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);margin-bottom:8px}
+.cmp-ver .meta{flex:1;min-width:0}
+.cmp-ver .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--goldsoft);color:var(--gold);font-weight:700;margin-inline-end:4px}
+.cmp-badge.warn{background:rgba(229,72,77,.15);color:var(--red)}
+.cmp-badge.ok{background:rgba(63,185,80,.15);color:var(--green)}
+.cmp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cmp-chip{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:12px}
+.cmp-wave{width:100%;height:96px;display:block;background:var(--bg2);border:1px solid var(--line);border-radius:10px;cursor:pointer;touch-action:none;direction:ltr}
+.cmp-grid{width:100%;border-collapse:separate;border-spacing:0 6px}
+.cmp-grid th{font-size:12px;color:var(--muted);font-weight:700;text-align:center;padding:2px 4px}
+.cmp-grid th:first-child{text-align:start}
+.cmp-grid td{padding:0 3px;vertical-align:middle}
+.cmp-sec{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:150px}
+.cmp-sec .lb{font-weight:700}
+.cmp-sec .ln{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.cmp-sec .acts{display:flex;gap:4px;margin-top:4px}
+.cmp-sec .acts button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;font-size:11px;padding:2px 6px;cursor:pointer;font-family:inherit}
+.cmp-cell{display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--line);border-radius:10px;padding:8px 6px;cursor:pointer;background:var(--card);min-height:52px;font-size:12px;color:var(--muted)}
+.cmp-cell.on{border-color:var(--gold);background:var(--goldsoft);color:var(--gold);font-weight:700}
+.cmp-cell.off{opacity:.45;cursor:not-allowed}
+.cmp-cell .play{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer;font-size:13px;flex:0 0 auto}
+.cmp-cell .play.on{background:var(--gold);color:#111}
+.cmp-join{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg2);margin-bottom:8px}
+.cmp-join .t{font-weight:700}
+.cmp-join .ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.cmp-join .ctl button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:6px 9px;cursor:pointer;font:inherit;font-size:12px}
+.cmp-join .ctl .val{font-size:12px;color:var(--muted);min-width:64px;text-align:center}
+.cmp-runs{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line);direction:ltr;position:relative;cursor:pointer}
+.cmp-runs div{display:grid;place-items:center;font-size:11px;font-weight:700;color:#111;overflow:hidden;white-space:nowrap}
+.cmp-runs .ph{position:absolute;top:0;bottom:0;width:2px;background:var(--red);pointer-events:none}
+.cmp-tapbig{width:100%;padding:22px;font-size:20px}
+.cmp-tlist{max-height:34vh;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+.cmp-tlist div{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.cmp-tlist div.cur{background:var(--goldsoft);color:var(--gold);font-weight:700}
+.cmp-tlist div .tm{font-variant-numeric:tabular-nums;color:var(--muted)}
+.cmp-tlist div.est .tm{color:#e8a33a}
+.cmp-modal{max-width:520px}
+.cmp-libitem{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer}
+.cmp-libitem input{width:20px;height:20px}
+.cmp-time{font-size:28px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.cmp-bar{height:10px;background:var(--bg2);border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:pointer;direction:ltr}
+.cmp-bar>div{height:100%;background:var(--gold);width:0}
+@media (max-width:560px){.cmp-sec{min-width:110px}.cmp-sec .ln{max-width:120px}}
