@@ -5,7 +5,7 @@
 <script>/* Moved to its own address. Redirect ONLY from the old GitHub Pages address (same repo feeds both). */(function(){try{if(location.hostname==='barakaflalo.github.io'){var p=location.pathname.replace(/^\/[^\/]+/,'')||'/';location.replace('https://appnest-studio.pages.dev'+p+location.search+location.hash);}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; connect-src 'self' blob: data: https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://generativelanguage.googleapis.com https://api.openai.com; img-src 'self' blob: data:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; worker-src 'self' blob:; connect-src 'self' blob: data: https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://generativelanguage.googleapis.com https://api.openai.com https://api.groq.com; img-src 'self' blob: data:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline';">
 <title>אולפן AppNest</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -139,7 +139,7 @@
 </style>
 <link rel="stylesheet" href="studio-editor.css">
 <link rel="stylesheet" href="studio-dj.css">
-<link rel="stylesheet" href="studio-comp.css">
+<link rel="stylesheet" href="studio-comp.css"><link rel="stylesheet" href="studio-songs.css">
 </head>
 <body data-theme="night">
 <div class="wrap">
@@ -230,7 +230,7 @@
   <!-- LIBRARY -->
   <section id="screen-library" class="screen hide">
     <h2 class="section" data-i="myLib">הספרייה שלי</h2>
-    <div id="libList"></div>
+    <div id="libTop"></div><div id="libList"></div>
   </section>
 
   <!-- EDITOR -->
@@ -421,11 +421,12 @@
         <label class="field" data-i="tvSyncL">סנכרון המילים לשיר</label>
         <div class="seg" id="tvSyncSeg">
           <button data-sync="manual" class="on" data-i="tvSyncManual">🎯 ידני</button>
-          <button data-sync="auto" data-i="tvSyncAuto">⚡ אוטומטי</button>
-          <button data-sync="ai" data-i="tvSyncAi">🤖 בינה</button>
+          <button data-sync="auto" data-i="tvSyncAuto">➗ חלוקה שווה</button>
+          <button data-sync="ai" data-i="tvSyncAi">🤖 אוטומטי חכם</button>
         </div>
         <button class="btn ghost sm" id="tvSyncBtn" style="width:100%;margin-top:8px" data-i="tvSyncBtnL">🎯 סנכרן מילים ידנית</button>
         <div class="hint" id="tvSyncStatus"></div>
+        <button class="btn ghost sm hide" id="tvSyncFix" style="width:100%;margin-top:6px">✏️ בדיקה ותיקון הסנכרון</button>
         <label class="field" data-i="tvStyleL">סגנון כתוביות</label>
         <div class="seg" id="tvStyleSeg">
           <button data-st="single" data-i="tvStSingle">שורה יחידה</button>
@@ -523,7 +524,7 @@
     <div class="card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
         <span class="logo" style="width:40px;height:40px;font-size:22px;background:radial-gradient(circle at 30% 30%,var(--gold),var(--gold2));border-radius:12px;display:grid;place-items:center;color:#111">🎬</span>
-        <b>אולפן AppNest <span class="badge">v3.3.1 · DJ</span></b>
+        <b>אולפן AppNest <span class="badge">v3.4.0 · DJ</span></b>
       </div>
       <div class="hint" data-i="aboutTxt">כלי הקלטה ועריכה מקומי — הקלטת מסך/קול, גזירה, חיבור, נרמול, שיר→וידאו והמרת פורמטים. חלק ממשפחת AppNest. העריכה והייצוא מתבצעים בדפדפן. שימוש בסנכרון בינה שולח את קובץ השמע לספק שבחרת; העוזר שולח אליו את השיחה והקשר האפליקציה.</div>
       <div class="hint" style="margin-top:6px">פותח: Barak Aflalo · PWA · HTML5 · אחסון על המכשיר בלבד · © AppNest 2026</div>
@@ -588,9 +589,9 @@ const I18N={
     tvWaveform:"Add sound-wave animation (slower)", tvBg:"Background color",
     tvRunB:"🎬 Create video",
     tvLyricsL:"🎤 Lyrics (subtitles) — optional",
-    tvSyncL:"Sync lyrics to the song", tvSyncManual:"🎯 Manual (precise)", tvSyncAuto:"⚡ Auto",
+    tvSyncL:"Sync lyrics to the song", tvSyncManual:"🎯 Manual (precise)", tvSyncAuto:"➗ Even split",
     tvSyncBtnL:"🎯 Sync lyrics manually",
-    tvSyncAi:"🤖 AI",
+    tvSyncAi:"🤖 Smart auto",
     tVtrim:"Trim video", tVtrimS:"Cut start/end",
     vtrimT:"Trim video", vtrimIntro:"Pick a video, mark start and end, and get an accurately trimmed clip. Uses ffmpeg (loads first time).",
     vtPickB:"📂 Pick a video", vtStart:"Start", vtEnd:"End", vtRunB:"✂️ Trim & save",
@@ -944,38 +945,14 @@ async function shareItem(it){
     else { download(it.blob,file.name); toast('שיתוף לא נתמך — הקובץ ירד במקום'); }
   }catch(e){ if(e.name!=='AbortError') download(it.blob,file.name); }
 }
-function openLyricsNote(it){
-  const he=state.lang==='he';
-  const bg=document.createElement('div'); bg.className='modal-bg';
-  bg.innerHTML=`<div class="modal">
-    <b>📝 ${he?'מילות השיר':'Song lyrics'}</b>
-    <div class="hint" style="margin-top:4px">${he?'המילים יישמרו יחד עם השיר. בעתיד, כשתיצור קליפ מהשיר הזה, הן ייטענו אוטומטית.':'Saved with the song. When you make a video from it later, they load automatically.'}</div>
-    <textarea id="lnText" rows="9" placeholder="${he?'הדבק כאן את מילות השיר, שורה בכל שורה…':'Paste the lyrics, one line per line…'}" style="width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--txt);padding:11px;border-radius:10px;font-size:15px;font-family:inherit;resize:vertical;margin-top:10px"></textarea>
-    <div class="row" style="margin-top:12px">
-      <button class="btn sm" id="lnSave" style="flex:2">💾 ${he?'שמור מילים':'Save lyrics'}</button>
-      <button class="btn ghost sm" id="lnClear" style="flex:1">🗑 ${he?'מחק':'Clear'}</button>
-    </div>
-    ${it.kind==='audio'?`<button class="btn ghost sm" id="lnToVideo" style="width:100%;margin-top:8px">🎬 ${he?'צור קליפ מהשיר הזה':'Make a clip from this song'}</button>`:''}
-    <button class="btn ghost sm" id="lnClose" style="width:100%;margin-top:8px">${he?'סגור':'Close'}</button>
-  </div>`;
-  document.body.appendChild(bg);
-  const q=s=>bg.querySelector(s);
-  q('#lnText').value=it.lyrics||'';
-  const close=()=>bg.remove();
-  q('#lnSave').addEventListener('click',async()=>{ it.lyrics=q('#lnText').value; await dbPut(it); renderLibrary(); toast(he?'המילים נשמרו ✓':'Lyrics saved ✓'); close(); });
-  q('#lnClear').addEventListener('click',async()=>{ if(confirm(he?'למחוק את המילים השמורות?':'Clear saved lyrics?')){ delete it.lyrics; await dbPut(it); renderLibrary(); toast(he?'נמחק':'Cleared'); close(); } });
-  const toVid=q('#lnToVideo');
-  if(toVid) toVid.addEventListener('click',async()=>{
-    it.lyrics=q('#lnText').value; if(it.lyrics.trim()) await dbPut(it); // keep any edits
-    tvAudio=new File([it.blob], safeName(it.name)+'.'+extForItem(it), {type:it.type||'audio/webm'});
-    $('#tvAudioName').textContent='✓ '+it.name;
-    if(it.lyrics){ $('#tvLyrics').value=it.lyrics; $('#tvLyricsOpts').classList.toggle('hide', tvLines().length===0); tvLyricTimes=[]; $('#tvSyncStatus').textContent=''; saveLyricDraft(); }
-    tvCheck(); close(); go('tovideo');
-    toast(he?'נטען ליצירת וידאו — בחר תמונה וסנכרן':'Loaded — pick an image and sync');
-  });
-  q('#lnClose').addEventListener('click',close);
-  bg.addEventListener('click',e=>{ if(e.target===bg) close(); });
+function songToVideo(it){
+  tvAudio=new File([it.blob], safeName(it.name)+'.'+extForItem(it), {type:it.type||'audio/webm'});
+  $('#tvAudioName').textContent='✓ '+it.name;
+  if(it.lyrics){ $('#tvLyrics').value=it.lyrics; $('#tvLyricsOpts').classList.toggle('hide', tvLines().length===0); tvLyricTimes=[]; $('#tvSyncStatus').textContent=''; updateSyncStatus(); saveLyricDraft(); }
+  tvCheck(); go('tovideo');
+  toast(state.lang==='he'?'נטען ליצירת וידאו — בחר תמונה וסנכרן':'Loaded — pick an image and sync');
 }
+function openLyricsNote(it){ window.StudioSongs.openSong(it,songToVideo); }
 function openManage(it){
   const he=state.lang==='he';
   const bg=document.createElement('div'); bg.className='modal-bg';
@@ -986,7 +963,7 @@ function openManage(it){
     <div class="row" style="margin-top:12px">
       <button class="btn sm" id="mgSave" style="flex:1">💾 ${he?'שמור שם':'Save'}</button>
       <button class="btn ghost sm" id="mgShare" style="flex:1">🔗 ${he?'שתף':'Share'}</button>
-      <button class="btn ghost sm" id="mgDl" style="flex:1">⬇️ ${he?'הורד':'Download'}</button>
+      <button class="btn ghost sm" id="mgDl" style="flex:1">⬇️ ${he?'הקובץ המקורי':'Original file'}</button>
     </div>
     <button class="btn red sm" id="mgDel" style="width:100%;margin-top:10px">🗑 ${he?'מחק קובץ':'Delete file'}</button>
     <button class="btn ghost sm" id="mgClose" style="width:100%;margin-top:8px">${he?'סגור':'Close'}</button>
@@ -998,30 +975,34 @@ function openManage(it){
   bg.querySelector('#mgSave').addEventListener('click',async()=>{ const nm=bg.querySelector('#mgName').value.trim(); if(nm){ it.name=nm; await dbPut(it); renderLibrary(); toast(he?'נשמר ✓':'Saved ✓'); } close(); });
   bg.querySelector('#mgShare').addEventListener('click',()=>shareItem(it));
   bg.querySelector('#mgDl').addEventListener('click',()=>download(it.blob,safeName(it.name)+'.'+extForItem(it)));
-  bg.querySelector('#mgDel').addEventListener('click',async()=>{ if(confirm(he?'למחוק את הקובץ? אי אפשר לשחזר.':'Delete this file? Cannot be undone.')){ await dbDel(it.id); renderLibrary(); toast(he?'נמחק':'Deleted'); close(); } });
+  bg.querySelector('#mgDel').addEventListener('click',async()=>{ if(confirm((he?'למחוק את הקובץ? אי אפשר לשחזר.':'Delete this file? Cannot be undone.')+((it.lyrics||it.style)?(he?'\nגם המילים והסגנון ששמרת איתו יימחקו.':'\nIts saved lyrics and style will be deleted too.'):''))){ await dbDel(it.id); renderLibrary(); toast(he?'נמחק':'Deleted'); close(); } });
 }
 async function renderLibrary(){
   const list=$('#libList'); if(!list) return;
   let items=[]; try{ items=await dbAll(); }catch(e){}
   items.sort((a,b)=>b.created-a.created);
-  if(!items.length){ list.innerHTML=`<div class="card"><div class="empty"><span class="em">📭</span>${state.lang==='he'?'עדיין אין הקלטות. לך ל"הקלטה" כדי להתחיל.':'No recordings yet. Go to "Record" to start.'}</div></div>`; return; }
+  if(!items.length){ $('#libTop').innerHTML=''; list.innerHTML=`<div class="card"><div class="empty"><span class="em">📭</span>${state.lang==='he'?'עדיין אין הקלטות. לך ל"הקלטה" כדי להתחיל.':'No recordings yet. Go to "Record" to start.'}</div></div>`; return; }
+  if(window.StudioSongs&&StudioSongs.toolbar(list,items,songToVideo)) return;
   list.innerHTML='';
   items.forEach(it=>{
     const el=document.createElement('div'); el.className='lib-item';
     const editBtn=it.kind==='audio'?`<button class="mini" data-act="edit" title="ערוך אודיו">✂️</button>`:'';
-    const hasLyr=it.lyrics&&it.lyrics.trim();
+    const hasLyr=(it.lyrics&&it.lyrics.trim())||it.style;
     el.innerHTML=`<span class="kind">${kindEmoji(it.kind)}</span>
       <div class="meta"><div class="nm">${it.name}</div><div class="sub">${fmtBytes(it.size)}${hasLyr?' · 📝':''}</div></div>
       <button class="mini" data-act="play" title="נגן">▶︎</button>
+      <button class="mini wide" data-act="dl" title="${it.kind==='audio'?'הורד כ-MP3':'הורד'}">⬇️${it.kind==='audio'?' MP3':''}</button>
       ${editBtn}
-      <button class="mini" data-act="lyrics" title="מילות השיר" style="${hasLyr?'border-color:var(--gold)':''}">📝</button>
+      <button class="mini" data-act="lyrics" title="מילים וסגנון" style="${hasLyr?'border-color:var(--gold)':''}">📝</button>
       <button class="mini" data-act="share" title="שתף">🔗</button>
       <button class="mini" data-act="manage" title="נהל">✏️</button>`;
     el.querySelector('[data-act=play]').addEventListener('click',()=>previewItem(it,el));
+    el.querySelector('[data-act=dl]').addEventListener('click',e=>window.StudioSongs.downloadItem(it,e.currentTarget));
     el.querySelector('[data-act=lyrics]').addEventListener('click',()=>openLyricsNote(it));
     el.querySelector('[data-act=share]').addEventListener('click',()=>shareItem(it));
     el.querySelector('[data-act=manage]').addEventListener('click',()=>openManage(it));
     const eb=el.querySelector('[data-act=edit]'); if(eb) eb.addEventListener('click',()=>window.simpleEditor.loadItem(it));
+    window.StudioSongs?.decorate(el,it);
     list.appendChild(el);
   });
 }
@@ -1234,37 +1215,19 @@ function fillNulls(times,n,songDur){
   let i=firstK; while(i<lastK){ let j=i+1; while(j<=lastK && times[j]==null) j++; if(j-i>1){ const a=times[i], b=times[j]; for(let k=i+1;k<j;k++) times[k]=a+(b-a)*((k-i)/(j-i)); } i=j; }
   for(let k=1;k<n;k++){ if(times[k]<times[k-1]) times[k]=times[k-1]; }
 }
-function alignByText(lines,segments,songDur){
-  const segs=(segments||[]).filter(s=>isFinite(s.start)).sort((a,b)=>a.start-b.start);
-  if(segs.length<2) return null;
-  const segTok=segs.map(s=>new Set(normTokens(s.text)));
-  const times=new Array(lines.length).fill(null); let lastSeg=-1, matched=0;
-  for(let i=0;i<lines.length;i++){
-    const lt=new Set(normTokens(lines[i])); if(!lt.size) continue;
-    let best=-1,bestScore=0;
-    for(let j=lastSeg+1;j<segs.length && j<=lastSeg+10;j++){
-      let inter=0; lt.forEach(w=>{ if(segTok[j].has(w)) inter++; });
-      const uni=lt.size+segTok[j].size-inter; const score=uni?inter/uni:0;
-      if(score>bestScore){ bestScore=score; best=j; }
-    }
-    if(best>=0 && bestScore>=0.12){ times[i]=segs[best].start; lastSeg=best; matched++; }
-  }
-  if(matched < Math.max(2, lines.length*0.25)) return null;
-  fillNulls(times, lines.length, songDur);
-  return times;
-}
-function tvLines(){ return $('#tvLyrics').value.split('\n').map(s=>s.trim()).filter(Boolean); }
-$('#tvLyrics').addEventListener('input',()=>{ const has=tvLines().length>0; $('#tvLyricsOpts').classList.toggle('hide',!has); tvLyricTimes=[]; $('#tvSyncStatus').textContent=''; saveLyricDraft(); });
+function tvLines(){ return $('#tvLyrics').value.split('\n').map(s=>s.trim()).filter(s=>s&&!/^\[.*\]$/.test(s)); } // [Verse] tags are not subtitles
+$('#tvLyrics').addEventListener('input',()=>{ const has=tvLines().length>0; $('#tvLyricsOpts').classList.toggle('hide',!has); tvLyricTimes=[]; updateSyncStatus(); saveLyricDraft(); });
 $$('#tvStyleSeg button').forEach(b=>b.addEventListener('click',()=>saveLyricDraft()));
 var tvTxtColor='#ffffff';
 function setTxtColor(c){ tvTxtColor=c; $('#tvTxtColor').value=c; $$('#tvColorRow [data-col]').forEach(x=>x.style.outline=(x.dataset.col.toLowerCase()===c.toLowerCase())?'2px solid var(--gold)':'none'); }
 $('#tvTxtColor').addEventListener('input',e=>{ setTxtColor(e.target.value); saveLyricDraft(); });
 $$('#tvColorRow [data-col]').forEach(b=>b.addEventListener('click',()=>{ setTxtColor(b.dataset.col); saveLyricDraft(); }));
 setTxtColor('#ffffff');
-function refreshSyncBtn(){ const btn=$('#tvSyncBtn'); const he=state.lang==='he'; if(tvSyncMode==='manual'){ btn.style.display='block'; btn.innerHTML='🎯 '+(he?'סנכרן מילים ידנית':'Sync manually'); } else if(tvSyncMode==='ai'){ btn.style.display='block'; btn.innerHTML='🤖 '+(he?'סנכרן עם בינה':'Sync with AI'); } else { btn.style.display='none'; } }
+function refreshSyncBtn(){ const btn=$('#tvSyncBtn'); const he=state.lang==='he'; if(tvSyncMode==='manual'){ btn.style.display='block'; btn.innerHTML='🎯 '+(he?'סנכרן מילים ידנית':'Sync manually'); } else if(tvSyncMode==='ai'){ btn.style.display='block'; btn.innerHTML='🤖 '+(he?'סנכרן לבד לפי השירה':'Sync to the singing'); } else { btn.style.display='none'; } }
 $$('#tvSyncSeg button').forEach(b=>b.addEventListener('click',()=>{ $$('#tvSyncSeg button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); tvSyncMode=b.dataset.sync; refreshSyncBtn(); }));
-$('#tvSyncBtn').addEventListener('click',()=>{ const lines=tvLines(); if(!lines.length){toast('הדבק קודם מילים');return;} if(!tvAudio){toast('בחר קודם קובץ שמע');return;} if(tvSyncMode==='ai') runAiSync(lines); else openLyricSync(lines); });
-function updateSyncStatus(){ const el=$('#tvSyncStatus'); if(!el)return; if(typeof renderTvImgList==='function' && typeof tvImages!=='undefined' && tvImages.length) setTimeout(renderTvImgList,0); const n=tvLyricTimes.filter(t=>t!=null).length; el.textContent=n?(state.lang==='he'?('✓ מסונכרן: '+n+' שורות'):('✓ Synced: '+n+' lines')):''; }
+$('#tvSyncBtn').addEventListener('click',()=>{ const lines=tvLines(); if(!lines.length){toast('הדבק קודם מילים');return;} if(!tvAudio){toast('בחר קודם קובץ שמע');return;} if(tvSyncMode==='ai') window.StudioSync.run(lines); else openLyricSync(lines); });
+function updateSyncStatus(){ const el=$('#tvSyncStatus'); if(!el)return; if(typeof renderTvImgList==='function' && typeof tvImages!=='undefined' && tvImages.length) setTimeout(renderTvImgList,0); const n=tvLyricTimes.filter(t=>t!=null).length; $('#tvSyncFix').classList.toggle('hide',!n); el.textContent=n?(state.lang==='he'?('✓ מסונכרן: '+n+' שורות'):('✓ Synced: '+n+' lines')):''; }
+$('#tvSyncFix').addEventListener('click',()=>window.StudioSync.openReview());
 function openLyricSync(lines){
   const he=state.lang==='he';
   const times=new Array(lines.length).fill(null); let idx=0;
@@ -1957,7 +1920,7 @@ function doBackup(includeKeys){
     settings:{ name:state.name, lang:state.lang, theme:state.theme, palette:state.palette },
     ai:{ provider:AI.provider||'', geminiModel:AI.geminiModel||'', openaiModel:AI.openaiModel||'' },
     lyricDraft:draft };
-  if(includeKeys){ data.ai.geminiKey=AI.geminiKey||''; data.ai.openaiKey=AI.openaiKey||''; }
+  if(includeKeys){ data.ai.geminiKey=AI.geminiKey||''; data.ai.openaiKey=AI.openaiKey||''; data.ai.groqKey=AI.groqKey||''; }
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const stamp=new Date().toISOString().slice(0,10);
   download(blob, 'appnest-studio-backup'+(includeKeys?'-full':'-safe')+'-'+stamp+'.json');
@@ -1976,7 +1939,7 @@ $('#restoreBtn').addEventListener('click',()=>{
         if(d.settings.theme){ state.theme=d.settings.theme; localStorage.setItem(PREFIX+'theme',state.theme); }
         if(d.settings.palette){ state.palette=d.settings.palette; localStorage.setItem(PREFIX+'palette',state.palette); } }
       if(d.ai){ AI.provider=d.ai.provider||AI.provider; if(d.ai.geminiModel!=null)AI.geminiModel=d.ai.geminiModel; if(d.ai.openaiModel!=null)AI.openaiModel=d.ai.openaiModel;
-        if(d.ai.geminiKey!=null)AI.geminiKey=d.ai.geminiKey; if(d.ai.openaiKey!=null)AI.openaiKey=d.ai.openaiKey; saveAI(); }
+        if(d.ai.geminiKey!=null)AI.geminiKey=d.ai.geminiKey; if(d.ai.openaiKey!=null)AI.openaiKey=d.ai.openaiKey; if(d.ai.groqKey!=null)AI.groqKey=d.ai.groqKey; saveAI(); }
       if(d.lyricDraft){ try{ localStorage.setItem(PREFIX+'lyricdraft', JSON.stringify(d.lyricDraft)); }catch(e){} }
       applyTheme(); applyPalette(); applyLang();
       $$('#langSeg button').forEach(x=>x.classList.toggle('on',x.dataset.lang===state.lang));
@@ -2000,66 +1963,22 @@ function aiKey(){ return cleanKey(AI.provider==='openai'?AI.openaiKey:AI.geminiK
 function aiConnected(){ return !!aiKey(); }
 function updateAiStatus(){
   const el=$('#aiStatusLine'); if(!el)return; const he=state.lang==='he';
-  if(aiConnected()){ const nm=AI.provider==='openai'?'OpenAI':'Gemini'; el.innerHTML='<span style="color:var(--green)">●</span> '+(he?'מחובר: ':'Connected: ')+nm; }
+  const names=[['groqKey','Groq'],['geminiKey','Gemini'],['openaiKey','OpenAI']].filter(x=>cleanKey(AI[x[0]])).map(x=>x[1]);
+  if(names.length){ const nm=names.join(' + '); el.innerHTML='<span style="color:var(--green)">●</span> '+(he?'מחובר: ':'Connected: ')+nm; }
   else el.innerHTML='<span style="color:var(--muted)">●</span> '+(he?'לא מחובר':'Not connected');
 }
 function fileToBase64(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(file); }); }
-async function transcribeOpenAI(file){
-  const key=cleanKey(AI.openaiKey); if(!key) throw new Error(state.lang==='he'?'אין מפתח OpenAI':'No OpenAI key');
-  if(file.size>25*1024*1024) throw new Error(state.lang==='he'?'הקובץ גדול מ-25MB (מגבלת OpenAI)':'File over 25MB (OpenAI limit)');
-  const fd=new FormData(); fd.append('file',file,file.name||'audio'); fd.append('model','whisper-1'); fd.append('response_format','verbose_json'); fd.append('timestamp_granularities[]','segment');
-  const r=await fetch('https://api.openai.com/v1/audio/transcriptions',{method:'POST',headers:{'Authorization':'Bearer '+key},body:fd});
-  if(!r.ok){ const e=await r.json().catch(()=>({})); throw new Error((e.error&&e.error.message)||('HTTP '+r.status)); }
-  const d=await r.json(); return (d.segments||[]).map(s=>({start:+s.start,text:s.text||''}));
-}
-async function transcribeGemini(file){
-  const key=cleanKey(AI.geminiKey); if(!key) throw new Error(state.lang==='he'?'אין מפתח Gemini':'No Gemini key');
-  if(file.size>18*1024*1024) throw new Error(state.lang==='he'?'גדול מדי ל-Gemini inline (~18MB). קצר קודם.':'Too large for Gemini inline (~18MB)');
-  const b64=await fileToBase64(file);
-  const prompt='Transcribe the sung or spoken audio. Return ONLY a JSON array of objects {"start": <seconds as a number>, "text": "<phrase>"} for each vocal line/phrase, in time order. No markdown, no commentary.';
-  const models=(AI.geminiModel?[AI.geminiModel]:[]).concat(['gemini-flash-latest','gemini-2.5-flash','gemini-3-flash']);
-  let lastErr;
-  for(const m of models){
-    try{
-      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:file.type||'audio/mpeg',data:b64}}]}]})});
-      if(!r.ok){ const e=await r.json().catch(()=>({})); const msg=(e.error&&e.error.message)||('HTTP '+r.status); if(/not found|not available|404|does not exist/i.test(msg)){ lastErr=new Error(msg); continue; } throw new Error(msg); }
-      const d=await r.json();
-      const parts=(d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[];
-      const txt=parts.map(p=>p.text||'').join('').replace(/```json|```/g,'').trim();
-      let arr; try{ arr=JSON.parse(txt); }catch(_){ const mm=txt.match(/\[[\s\S]*\]/); if(!mm) throw new Error('bad JSON from Gemini'); arr=JSON.parse(mm[0]); }
-      return arr.filter(x=>x&&isFinite(x.start)).map(x=>({start:+x.start,text:String(x.text||'')}));
-    }catch(e){ lastErr=e; if(!/not found|not available|404|does not exist/i.test(e.message||'')) break; }
-  }
-  throw lastErr||new Error('Gemini transcription failed');
-}
-function aiSyncTimes(lines,segments,songDur){
-  let starts=(segments||[]).map(s=>s.start).filter(t=>isFinite(t)&&t>=0&&t<=songDur+0.5).sort((a,b)=>a-b);
-  starts=starts.filter((t,i)=>i===0||t>starts[i-1]+0.05);
-  if(starts.length<2) return autoTimes(lines,songDur);
-  const N=lines.length;
-  return lines.map((_,i)=>{ const pos=i/N*starts.length; const k=Math.min(starts.length-1,Math.floor(pos)); const frac=pos-k; const a=starts[k], b=(k+1<starts.length?starts[k+1]:songDur); return Math.min(songDur, a+frac*(b-a)); });
-}
-async function runAiSync(lines){
-  if(!aiConnected()){ toast(state.lang==='he'?'חבר קודם מפתח בינה בהגדרות':'Connect an AI key in Settings first'); go('settings'); return; }
-  const st=$('#tvSyncStatus'); const he=state.lang==='he';
-  st.textContent=he?'הבינה מאזינה לשיר… (יכול לקחת דקה)':'AI is listening… (may take a minute)';
-  try{
-    const segs = AI.provider==='openai' ? await transcribeOpenAI(tvAudio) : await transcribeGemini(tvAudio);
-    const ab=await tvAudio.arrayBuffer(); const abuf=await actx().decodeAudioData(ab.slice(0)); const songDur=abuf.duration;
-    tvLyricTimes = alignByText(lines,segs,songDur) || aiSyncTimes(lines,segs,songDur);
-    updateSyncStatus(); saveLyricDraft();
-    st.textContent=he?('✓ סונכרן בעזרת בינה ('+segs.length+' מקטעים). אפשר לעבור לידני כדי לתקן.'):('✓ AI-synced ('+segs.length+' segments)');
-  }catch(e){ console.error(e); st.textContent='✗ '+(e.message||e); }
-}
 const AI_PROVIDERS={
+  groq:{ ph:'gsk_…', link:'https://console.groq.com/keys', steps:['<b>הכי טוב לסנכרון מילים</b> — חינם, בלי כרטיס אשראי','כבר יש לך מפתח Groq ב-SunoPrep? אותו מפתח עובד גם כאן','אם לא: היכנס ל-console.groq.com/keys והתחבר עם Google','לחץ "Create API Key", העתק והדבק כאן'] },
   gemini:{ ph:'AIza…', link:'https://aistudio.google.com/app/apikey', steps:['היכנס ל-aistudio.google.com/app/apikey','התחבר עם חשבון Google','לחץ "Get API Key" והעתק','הדבק כאן — יש שכבה חינמית ללא כרטיס'] },
   openai:{ ph:'sk-…', link:'https://platform.openai.com/api-keys', steps:['היכנס ל-platform.openai.com/api-keys','צור Secret key','הוסף אמצעי תשלום ב-Billing','הדבק כאן — תמלול Whisper מדויק'] }
 };
-function openAiSetup(){
+function openAiSetup(first){
   const he=state.lang==='he'; const bg=document.createElement('div'); bg.className='modal-bg';
   bg.innerHTML=`<div class="modal">
     <b>🔑 ${he?'חיבור בינה':'AI connection'}</b>
     <div class="seg" id="aiProvSeg" style="margin-top:10px">
+      <button data-p="groq">Groq <span class="badge">FREE</span></button>
       <button data-p="gemini">Gemini <span class="badge">FREE</span></button>
       <button data-p="openai">OpenAI</button>
     </div>
@@ -2075,17 +1994,19 @@ function openAiSetup(){
       <button class="btn sm" id="aiSave" style="flex:1">💾 ${he?'שמור':'Save'}</button>
       <button class="btn ghost sm" id="aiTest" style="flex:1">✓ ${he?'בדוק':'Test'}</button>
     </div>
-    <button class="btn red sm" id="aiDisc" style="width:100%;margin-top:8px;color:var(--red);border-color:var(--red)">${he?'נתק':'Disconnect'}</button>
+    <button class="btn ghost sm" id="aiDisc" style="width:100%;margin-top:8px;color:var(--red);border-color:var(--red)">${he?'נתק':'Disconnect'}</button>
     <button class="btn ghost sm" id="aiClose" style="width:100%;margin-top:8px">${he?'סגור':'Close'}</button>
     <div class="hint" id="aiMsg" style="margin-top:8px"></div>
   </div>`;
   document.body.appendChild(bg);
-  const q=s=>bg.querySelector(s); let cur=AI.provider||'gemini';
+  const q=s=>bg.querySelector(s); let cur=typeof first==='string'?first:(AI.provider||'groq');
+  const FIELD={openai:'openaiKey',gemini:'geminiKey',groq:'groqKey'};
   const renderProv=()=>{
     bg.querySelectorAll('#aiProvSeg button').forEach(x=>x.classList.toggle('on',x.dataset.p===cur));
     const info=AI_PROVIDERS[cur];
     q('#aiSteps').innerHTML=info.steps.map((s,i)=>(i+1)+'. '+s).join('<br>')+`<br><a class="link" href="${info.link}" target="_blank">${info.link}</a>`;
-    q('#aiKeyInput').placeholder=info.ph; q('#aiKeyInput').value = cur==='openai'?(AI.openaiKey||''):(AI.geminiKey||'');
+    q('#aiKeyInput').placeholder=info.ph; q('#aiKeyInput').value = AI[FIELD[cur]]||'';
+    q('#aiModelSel').closest('.row').previousElementSibling.style.display=q('#aiModelSel').closest('.row').style.display=cur==='groq'?'none':'';
     const savedModel=cur==='openai'?AI.openaiModel:AI.geminiModel;
     q('#aiModelSel').innerHTML=`<option value="">${he?'ברירת מחדל':'Default'}</option>`+(savedModel?`<option value="${savedModel}" selected>${savedModel}</option>`:'');
   };
@@ -2101,19 +2022,19 @@ function openAiSetup(){
     }catch(e){ q('#aiMsg').textContent='✗ '+(e.message||e); }
   });
   q('#aiSave').addEventListener('click',()=>{
-    const key=cleanKey(q('#aiKeyInput').value); AI.provider=cur;
-    if(cur==='openai'){ AI.openaiKey=key; AI.openaiModel=q('#aiModelSel').value||''; } else { AI.geminiKey=key; AI.geminiModel=q('#aiModelSel').value||''; }
+    const key=cleanKey(q('#aiKeyInput').value); if(cur!=='groq') AI.provider=cur; // Groq is only for sync; the assistant keeps its own provider
+    if(cur==='groq') AI.groqKey=key; else if(cur==='openai'){ AI.openaiKey=key; AI.openaiModel=q('#aiModelSel').value||''; } else { AI.geminiKey=key; AI.geminiModel=q('#aiModelSel').value||''; }
     saveAI(); updateAiStatus(); toast(he?'נשמר ✓':'Saved ✓'); bg.remove();
   });
   q('#aiTest').addEventListener('click',async()=>{
     const key=cleanKey(q('#aiKeyInput').value); if(!key){ q('#aiMsg').textContent=he?'הזן מפתח':'Enter a key'; return; }
     q('#aiMsg').textContent=he?'בודק…':'Testing…';
     try{ if(cur==='gemini'){ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(key)); if(!r.ok)throw new Error('HTTP '+r.status); }
-      else { const r=await fetch('https://api.openai.com/v1/models',{headers:{'Authorization':'Bearer '+key}}); if(!r.ok)throw new Error('HTTP '+r.status); }
+      else { const r=await fetch((cur==='groq'?'https://api.groq.com/openai/v1':'https://api.openai.com/v1')+'/models',{headers:{'Authorization':'Bearer '+key}}); if(!r.ok)throw new Error('HTTP '+r.status); }
       q('#aiMsg').innerHTML='<span style="color:var(--green)">✓ '+(he?'המפתח תקין':'Key OK')+'</span>';
     }catch(e){ q('#aiMsg').textContent='✗ '+(e.message||e); }
   });
-  q('#aiDisc').addEventListener('click',()=>{ if(cur==='openai'){AI.openaiKey='';} else {AI.geminiKey='';} saveAI(); updateAiStatus(); renderProv(); q('#aiMsg').textContent=he?'נותק':'Disconnected'; });
+  q('#aiDisc').addEventListener('click',()=>{ AI[FIELD[cur]]=''; saveAI(); updateAiStatus(); renderProv(); q('#aiMsg').textContent=he?'נותק':'Disconnected'; });
   q('#aiClose').addEventListener('click',()=>bg.remove());
   bg.addEventListener('click',e=>{ if(e.target===bg) bg.remove(); });
 }
@@ -2170,7 +2091,7 @@ function restoreLyricDraft(){
   let d; try{ d=JSON.parse(localStorage.getItem(PREFIX+'lyricdraft')||'null'); }catch(e){ d=null; }
   if(!d) return;
   if(d.text){ $('#tvLyrics').value=d.text; $('#tvLyricsOpts').classList.toggle('hide', tvLines().length===0); }
-  if(Array.isArray(d.times)) tvLyricTimes=d.times;
+  if(Array.isArray(d.times)&&d.times.length===tvLines().length) tvLyricTimes=d.times;
   if(d.mode){ tvSyncMode=d.mode; $$('#tvSyncSeg button').forEach(x=>x.classList.toggle('on',x.dataset.sync===d.mode)); }
   if(d.style){ tvStyle=d.style; $$('#tvStyleSeg button').forEach(x=>x.classList.toggle('on',x.dataset.st===d.style)); }
   if(d.color && typeof setTxtColor==='function') setTxtColor(d.color);
@@ -2180,7 +2101,7 @@ function restoreLyricDraft(){
 /* ============ APPNEST ASSISTANT — per-app map ============ */
 window.APPNEST_ASSISTANT_CONFIG = {
   appName: 'אולפן AppNest',
-  appDescription: 'אפליקציית אולפן עם עריכה וייצוא מקומיים בדפדפן. סנכרון בינה אופציונלי שולח שמע לספק שנבחר; העוזר שולח שיחה והקשר אפליקציה. יכולות: עמדת DJ עם שני נגנים, גלי קול, זיהוי BPM משוער שניתן לתקן, התאמת מהירות, נקודות מעבר, אקולייזר ומעבר A אל B עם ייצוא WAV ושמירת קובץ מיקס; שינוי מהירות משנה גם את גובה הצליל ואין נעילת סולם; הקלטת מסך/קול (כולל הקלטת שיר מ-Suno) עם בקרת התחל/השהה/המשך/התחל-מחדש/מחק; עריכת אודיו — גזירה, מחיקה, פיצול, חיבור קטעים, Fade In/Out, נרמול עוצמה, גזירת שקט, ביטול (Undo), וייצוא ל-MP3/WAV; יצירת וידאו משיר+תמונה עם כתוביות מסונכרנות (ידני/אוטומטי/בינה) ב-4 סגנונות (שורה יחידה, קלאסי, קריוקי, מגילה); חיתוך וידאו; והמרת פורמטים. ההקלטות נשמרות בספרייה במכשיר בלבד.',
+  appDescription: 'אפליקציית אולפן עם עריכה וייצוא מקומיים בדפדפן. סנכרון בינה אופציונלי שולח שמע לספק שנבחר; העוזר שולח שיחה והקשר אפליקציה. יכולות: עמדת DJ עם שני נגנים, גלי קול, זיהוי BPM משוער שניתן לתקן, התאמת מהירות, נקודות מעבר, אקולייזר ומעבר A אל B עם ייצוא WAV ושמירת קובץ מיקס; שינוי מהירות משנה גם את גובה הצליל ואין נעילת סולם; הקלטת מסך/קול (כולל הקלטת שיר מ-Suno) עם בקרת התחל/השהה/המשך/התחל-מחדש/מחק; עריכת אודיו — גזירה, מחיקה, פיצול, חיבור קטעים, Fade In/Out, נרמול עוצמה, גזירת שקט, ביטול (Undo), וייצוא ל-MP3/WAV; יצירת וידאו משיר+תמונה עם כתוביות מסונכרנות (ידני / אוטומטי חכם לפי השירה עם מסך תיקון / חלוקה שווה) ב-4 סגנונות (שורה יחידה, קלאסי, קריוקי, מגילה); חיתוך וידאו; והמרת פורמטים. ההקלטות נשמרות בספרייה במכשיר בלבד.',
   readAiConfig: function(){ if(typeof AI==='undefined' || !AI || !AI.provider) return null; return { provider: AI.provider, keys: { gemini: AI.geminiKey||'', openai: AI.openaiKey||'' } }; },
   navigate: function(screen){ try{ go(screen); }catch(e){} },
   tabs: [
@@ -2193,7 +2114,7 @@ window.APPNEST_ASSISTANT_CONFIG = {
     {name:'המרת קבצים', screen:'convert'},
     {name:'שיר לוידאו', screen:'tovideo'},
     {name:'חיתוך וידאו', screen:'vtrim'},
-    {name:'הספרייה', screen:'library'},
+    {name:'הספרייה (הורדה כ-MP3, שמירה ל-USB, מילים וסגנונות, שליחה ל-SunoPrep)', screen:'library'},
     {name:'הגדרות', screen:'settings'}
   ],
   fields: [ {name:'מילות השיר', label:'תיבת מילות השיר (כתוביות)', selector:'#tvLyrics'} ],
@@ -2238,7 +2159,7 @@ window.APPNEST_ASSISTANT_CONFIG = {
 <script src="studio-dj-session.js"></script>
 <script src="studio-dj.js"></script>
 <script src="studio-comp-core.js"></script>
-<script src="studio-comp.js"></script><script src="studio-webm-fix.js"></script><script src="studio-simple-editor.js"></script>
+<script src="studio-comp.js"></script><script src="studio-webm-fix.js"></script><script src="studio-simple-editor.js"></script><script src="studio-sync-core.js"></script><script src="studio-sync.js"></script><script src="studio-songs.js"></script>
 <script src="appnest-assistant.js"></script>
 </body>
 </html>

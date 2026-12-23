@@ -1,0 +1,26 @@
+/* AppNest Studio · library songs + sync correction */
+.sg-cb,.sg-song input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;accent-color:var(--gold)}
+.sg-stars{white-space:nowrap;direction:ltr;display:inline-block}
+.sg-stars button{background:none;border:0;color:var(--gold);font-size:20px;line-height:1;padding:4px 1px;cursor:pointer}
+.sg-song .sg-stars button{font-size:16px}
+.sg-found{margin-top:10px;padding:10px;border-radius:10px;background:var(--goldsoft);font-size:13px}
+.sg-on{border-color:var(--gold)!important;color:var(--gold)!important}
+.mini.wide{width:auto;padding:0 9px;font-weight:700;white-space:nowrap;font-size:12px}
+.sy-modal{max-width:640px;display:flex;flex-direction:column}
+.sy-modal audio{flex:none;height:44px}
+.sy-modal>*{flex-shrink:0}
+.sy-tools{margin-top:8px}.sy-tools .btn{flex:1}
+.sy-list{overflow:auto;flex:1 1 auto;min-height:180px;margin-top:8px;border:1px solid var(--line);border-radius:10px}
+.sy-row{display:flex;align-items:center;gap:5px;padding:5px 8px;border-bottom:1px solid var(--line)}
+.sy-row .sy-txt{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.sy-row button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:8px;min-width:32px;height:34px;cursor:pointer;font:inherit;font-size:13px}
+.sy-row .sy-play{min-width:74px;direction:ltr;font-variant-numeric:tabular-nums}
+.sy-row.bad .sy-play{border-color:var(--red);color:var(--red)}
+.sy-row.bad .sy-txt::before{content:"⚠️ "}
+.sy-row.cur{background:var(--goldsoft)}
+.sy-row.cur .sy-txt{color:var(--gold);font-weight:800}
+@media (max-width:560px){
+  .lib-item{flex-wrap:wrap}
+  .lib-item .meta{flex:1 1 calc(100% - 80px)}
+}
+body:has(.modal-bg) #appnest-assistant-btn{visibility:hidden}

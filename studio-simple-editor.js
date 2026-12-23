@@ -10,7 +10,7 @@
   let view={v0:0,v1:0};  // visible window (seconds)
   let undoStack=[];
   let playSrc=null, playTimer=0, playhead=-1, loop=false;
-  let expFmt='mp3', expBitrate=320, sourceName='';
+  let expFmt='mp3', expBitrate=320, sourceName='', srcSong={};
 
   const c=$('#seWave'), g=c.getContext('2d');
 
@@ -20,13 +20,13 @@
     catch(e){console.error(e);toast(he()?'לא ניתן לפענח את הקובץ':'Cannot decode file');}
   }
   async function loadItem(item){
-    try{toast(he()?'טוען…':'Loading…');const buf=await decodeFile(item.blob);start(buf,item.name);go('simple');}
+    try{toast(he()?'טוען…':'Loading…');const buf=await decodeFile(item.blob);start(buf,item.name);srcSong={lyrics:item.lyrics,style:item.style,rating:item.rating};go('simple');}
     catch(e){console.error(e);toast(he()?'לא ניתן לפתוח את ההקלטה':'Cannot open recording');}
   }
   function start(buffer,name){
     stop();
     clips=[{buffer,name}]; active=clips[0]; sel={a:0,b:buffer.duration}; view={v0:0,v1:buffer.duration};
-    undoStack=[]; sourceName=name||'';
+    undoStack=[]; sourceName=name||''; srcSong={};
     $('#seEmpty').classList.add('hide'); $('#seMain').classList.remove('hide');
     $('#seName').textContent=name||'';
     draw(); renderClips(); updUndo(); updSize();
@@ -213,7 +213,7 @@
       else{blob=await encodeMP3(merged,p=>{prog.firstElementChild.style.width=(10+p*90)+'%';},expBitrate);ext='mp3';}
       const nm=($('#seName').textContent||'edit').trim();
       download(blob,safeName(nm)+'_edit.'+ext);
-      await dbPut({id:'e'+Date.now(),kind:'audio',type:blob.type,blob,size:blob.size,name:(he()?'ערוך: ':'Edited: ')+nm,created:Date.now()});
+      await dbPut({...(srcSong.lyrics||srcSong.style?srcSong:{}),id:'e'+Date.now(),kind:'audio',type:blob.type,blob,size:blob.size,name:(he()?'ערוך: ':'Edited: ')+nm,created:Date.now()});
       toast((he()?'יוצא ונשמר בספרייה ✓ ':'Exported & saved ✓ ')+(blob.size/1048576).toFixed(1)+' MB');
     }catch(e){console.error(e);toast(he()?'שגיאת ייצוא':'Export error');}
     setTimeout(()=>{prog.classList.add('hide');prog.firstElementChild.style.width='0%';},800);
